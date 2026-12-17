@@ -3,31 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e6dac4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16120e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="キエーロ記録">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>キエーロ記録</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}
 [hidden]{display:none!important}
-/* Layout: 6-bed soil map (2 rows x 3) on top, entry form below, history last. Soil-brown beds, moss accent. */
+/* Layout: the kiero box seen from above: brown roof strip, cedar plank frame, six soil beds (2 rows x 3, bed 1 top-right). Leaf green accent. */
 :root{
-  --bg:#eceee8; --surface:#f7f8f4; --field:#ffffff; --fg:#1d2420; --muted:#5b685f; --line:#cdd5ca;
-  --accent:#3b6a3a; --accent-fg:#ffffff; --soil:#5a4636; --soil-2:#4a392b; --soil-fg:#f4ede5; --soil-dim:#cdbfb0;
+  --bg:#e6dac4; --surface:#f3ebdc; --field:#fcf9f1; --fg:#2b2119; --muted:#685947; --line:#cbbb9d;
+  --accent:#3d6a3a; --accent-fg:#ffffff;
+  --wood:#c4a06a; --wood-2:#ad8953; --roof:#8d7a64; --roof-2:#7b6853;
+  --soil:#5a4636; --soil-2:#4a392b; --soil-fg:#f6efe6; --soil-dim:#d2c4b3;
   --next:#e2b04a; --next-fg:#2a1f08; --danger:#a63a2a;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#121713; --surface:#1a211c; --field:#101511; --fg:#e7ede7; --muted:#97a499; --line:#2e3a31;
-    --accent:#86c481; --accent-fg:#0f1f0e; --soil:#54402f; --soil-2:#423326; --soil-fg:#f4ede5; --soil-dim:#cdbfb0;
+    --bg:#16120e; --surface:#211b15; --field:#13100c; --fg:#efe6d8; --muted:#ab9c87; --line:#3a3127;
+    --accent:#86c481; --accent-fg:#0f1f0e;
+    --wood:#80613b; --wood-2:#6a4f2f; --roof:#5e5043; --roof-2:#52453a;
+    --soil:#54402f; --soil-2:#423326; --soil-fg:#f6efe6; --soil-dim:#d2c4b3;
     --next:#e2b04a; --next-fg:#2a1f08; --danger:#e58a79; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#121713; --surface:#1a211c; --field:#101511; --fg:#e7ede7; --muted:#97a499; --line:#2e3a31;
-  --accent:#86c481; --accent-fg:#0f1f0e; --soil:#54402f; --soil-2:#423326; --soil-fg:#f4ede5; --soil-dim:#cdbfb0;
+  --bg:#16120e; --surface:#211b15; --field:#13100c; --fg:#efe6d8; --muted:#ab9c87; --line:#3a3127;
+  --accent:#86c481; --accent-fg:#0f1f0e;
+  --wood:#80613b; --wood-2:#6a4f2f; --roof:#5e5043; --roof-2:#52453a;
+  --soil:#54402f; --soil-2:#423326; --soil-fg:#f6efe6; --soil-dim:#d2c4b3;
   --next:#e2b04a; --next-fg:#2a1f08; --danger:#e58a79; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -50,21 +61,30 @@ h2{font-size:.95rem;margin:0;font-weight:700;letter-spacing:.04em;color:var(--mu
 .num{font-variant-numeric:tabular-nums}
 
 /* soil beds */
+.kiero{display:flex;flex-direction:column}
+.roof{
+  height:18px;border-radius:9px 9px 3px 3px;
+  background:repeating-linear-gradient(90deg,var(--roof) 0 7px,var(--roof-2) 7px 14px);
+  box-shadow:0 2px 0 rgba(0,0,0,.18);position:relative;z-index:1;
+}
+.box{
+  padding:10px;border-radius:2px 2px 8px 8px;margin-top:-3px;
+  background:repeating-linear-gradient(180deg,var(--wood) 0 26px,var(--wood-2) 26px 27px);
+}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tile{
   position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:4px;
   min-height:116px;padding:8px 8px 9px;border:2px solid transparent;border-radius:10px;
   background:linear-gradient(180deg,var(--soil),var(--soil-2));color:var(--soil-fg);
-  font:inherit;text-align:left;cursor:pointer;min-width:0;
+  font:inherit;text-align:center;cursor:pointer;min-width:0;
 }
 .tile:focus-visible,.chip:focus-visible,.btn:focus-visible,.ghost:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tile[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 38%,transparent)}
-.t-top{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:22px}
+.t-top{display:block;min-height:22px}
 .t-date{font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .t-date.none{font-weight:500;color:var(--soil-dim)}
-.t-next{font-size:.68rem;font-weight:700;background:var(--next);color:var(--next-fg);border-radius:999px;padding:0 7px;line-height:1.5;white-space:nowrap}
-.t-no{font-size:2.1rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.t-no small{font-size:.72rem;font-weight:500;color:var(--soil-dim);margin-left:3px}
+.t-next{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:.68rem;font-weight:700;background:var(--next);color:var(--next-fg);border-radius:999px;padding:0 7px;line-height:1.5;white-space:nowrap}
+.t-no{position:relative;display:block;font-size:2.1rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .t-sum{font-size:.78rem;line-height:1.35;color:var(--soil-dim);font-variant-numeric:tabular-nums}
 .t-sum b{color:var(--soil-fg);font-size:.9rem}
 
@@ -141,7 +161,6 @@ ul.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
 <div class="wrap">
   <header>
     <h1>キエーロ記録</h1>
-    <p class="sub">生ごみの投入ログ。区画をタップして、量と中身を記録します。</p>
   </header>
 
   <section class="sec" aria-labelledby="h-map">
@@ -149,7 +168,10 @@ ul.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
       <h2 id="h-map">区画（最終投入日・合計）</h2>
       <p class="hint" id="nextHint"></p>
     </div>
-    <div class="grid" id="grid" role="group" aria-label="キエーロの6区画"></div>
+    <div class="kiero">
+      <div class="roof" aria-hidden="true"></div>
+      <div class="box"><div class="grid" id="grid" role="group" aria-label="キエーロの6区画"></div></div>
+    </div>
   </section>
 
   <section class="sec" aria-labelledby="h-form">
@@ -274,14 +296,13 @@ ul.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
     var ORDER=[3,2,1,6,5,4]; /* 右上が区画1、左へ2・3、下段は右から4・5・6 */
     for(var k=0;k<ORDER.length;k++){
       var i=ORDER[k], c=s[i];
-      html+='<button type="button" class="tile" data-c="'+i+'" aria-pressed="'+(i===sel)+'">'+
+      html+='<button type="button" class="tile" data-c="'+i+'" aria-label="区画'+i+'" aria-pressed="'+(i===sel)+'">'+
         '<span class="t-top">'+
           (c.last?'<span class="t-date">'+md(c.last)+'</span>':'<span class="t-date none">未投入</span>')+
-          (i===nx&&loaded?'<span class="t-next">次</span>':'')+
         '</span>'+
-        '<span class="t-no">'+i+'<small>区画</small></span>'+
+        '<span class="t-no">'+i+(i===nx&&loaded?'<span class="t-next">次</span>':'')+'</span>'+
         '<span class="t-sum">'+
-          (c.n?'合計 <b>'+fmtG(c.g)+'</b>g<br>'+c.n+'回・'+daysAgo(c.last):'まだ空き')+
+          (c.n?'合計 <b>'+fmtG(c.g)+'</b>g<br>'+c.n+'回・'+daysAgo(c.last):'空き')+
         '</span></button>';
     }
     $('#grid').innerHTML=html;
@@ -449,30 +470,44 @@ ul.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
     var rec=null, state='idle', hf=[], hp=[], hs=[];
     function setState(s,reason){state=s;hs.forEach(function(f){f({state:s,reason:reason})})}
     return {
+      webSpeech:true,
       start:function(){
         return new Promise(function(resolve,reject){
+          var me;
           try{
-            rec=new SR(); rec.lang='ja-JP'; rec.interimResults=true; rec.continuous=true;
-            rec.onstart=function(){setState('listening');resolve()};
-            rec.onresult=function(ev){
+            me=new SR(); rec=me;
+            me.lang='ja-JP'; me.interimResults=true; me.continuous=false;
+            var settled=false;
+            me.onstart=function(){ if(rec!==me) return; setState('listening'); if(!settled){settled=true;resolve()} };
+            me.onresult=function(ev){
               var interim='';
               for(var i=ev.resultIndex;i<ev.results.length;i++){
                 var r=ev.results[i];
                 if(r.isFinal){ hf.forEach(function(f){f({text:r[0].transcript})}) }
                 else interim+=r[0].transcript;
               }
-              hp.forEach(function(f){f({text:interim})});
+              if(rec===me) hp.forEach(function(f){f({text:interim})});
             };
-            rec.onerror=function(ev){
-              var c=(ev.error==='not-allowed'||ev.error==='service-not-allowed')?'not_granted':'upstream_error';
-              setState('idle',c); reject({code:c});
+            me.onerror=function(ev){
+              if(rec!==me) return;
+              var e=ev.error;
+              if(e==='no-speech'||e==='aborted'){ if(state!=='idle') setState('idle','stopped'); if(!settled){settled=true;reject({code:'stopped'})} return }
+              var c=(e==='not-allowed'||e==='service-not-allowed')?'not_granted':'upstream_error';
+              setState('idle',c); if(!settled){settled=true;reject({code:c})}
             };
-            rec.onend=function(){ if(state!=='idle') setState('idle','stopped') };
-            setState('starting'); rec.start();
+            me.onend=function(){ if(rec===me&&state!=='idle') setState('idle','stopped'); if(!settled){settled=true;reject({code:'stopped'})} };
+            setState('starting'); me.start();
           }catch(e){ setState('idle','upstream_error'); reject({code:'upstream_error'}) }
         });
       },
-      stop:function(){ try{ if(rec) rec.stop() }catch(e){} return Promise.resolve() },
+      stop:function(){
+        var me=rec;
+        if(!me) return Promise.resolve();
+        try{ me.stop() }catch(e){}
+        if(state!=='idle') setState('idle','stopped');
+        setTimeout(function(){ try{ me.abort() }catch(e){} },2500);
+        return Promise.resolve();
+      },
       active:function(){ return state!=='idle' },
       onFinal:function(f){hf.push(f)}, onPartial:function(f){hp.push(f)}, onState:function(f){hs.push(f)}
     };
@@ -487,6 +522,7 @@ ul.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
     $('#micHint').textContent='「音声で入力」を押して話すと、中身の欄に文字が入ります。';
     dict.onFinal(function(ev){
       var t=ev.text||'';
+      if(dict.webSpeech&&ta.value&&!/[、,\s]$/.test(ta.value)) t='、'+t;
       ta.value = ta.value ? ta.value+t : t.replace(/^\s+/,'');
     });
     dict.onPartial(function(ev){ $('#partial').textContent=ev.text||'' });
@@ -504,7 +540,11 @@ ul.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
       dict.start().catch(function(err){
         if(err&&err.code==='not_granted') toast('マイクが許可されていません。キーボードのマイクをお使いください。',true);
         else if(err&&err.code==='unavailable') mic.classList.remove('on');
+        else if(err&&err.code!=='stopped'&&err.code!=='dismissed') toast('音声入力を始められませんでした。キーボードのマイクをお使いください。',true);
       });
+    });
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden&&dict.active()) dict.stop().catch(function(){});
     });
   })();
 
@@ -556,6 +596,11 @@ ul.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;ga
   renderFilters(); renderAll();
   initStore();
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}) });
+}
 </script>
 </body>
 </html>
